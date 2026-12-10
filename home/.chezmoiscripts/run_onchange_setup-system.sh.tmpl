@@ -189,6 +189,15 @@ add_packages pavucontrol
 # lazydocker manages containers in a TUI (pointed at Podman by the lazypodman wrapper).
 add_packages podman podman-compose lazydocker
 {{- end }}
+{{- if .features.steam }}
+# Steam is in the multilib repository, skipped when it isn't enabled in /etc/pacman.conf.
+# NOTE: paru asks which Vulkan driver to install, pick the one for your GPU (e.g. vulkan-radeon and lib32-vulkan-radeon for AMD).
+if pacman -Si steam >/dev/null 2>&1; then
+  add_packages steam
+else
+  echo "Steam not found, enable the multilib repository in /etc/pacman.conf and run 'chezmoi apply' again."
+fi
+{{- end }}
 
 # Install everything at once (word splitting of $PACKAGES is intended)
 paru -S --needed --sudoloop $PACKAGES
