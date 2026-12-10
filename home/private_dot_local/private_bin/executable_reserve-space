@@ -1,0 +1,41 @@
+#!/bin/sh
+
+###############################################################################
+# Reserve space
+#
+# Description:
+#   Toggles an empty strip along the right edge of the screen that tiled windows
+#   don't use, to keep a floating pinned window (e.g. a Picture-in-Picture video)
+#   from covering them. The strip is a percentage of the focused screen's width.
+#
+#   The strip is an Umbriel runtime override (layout.struts.right): it applies to
+#   every workspace and lasts until it is toggled off or the session ends.
+#
+# Usage:
+#   reserve-space [percent]   (default: 25)
+#
+###############################################################################
+
+set -eu
+
+PERCENT="${1:-25}"
+KEY="layout.struts.right"
+
+if [ "$(umbriel config get "$KEY")" -ne 0 ]; then
+  umbriel config unset "$KEY"
+  notify-send "Reserve space" "Released the reserved space."
+  exit 0
+fi
+
+# Width of the focused screen, in logical pixels (scaling included)
+WIDTH="$(umbriel outputs --json | jq -r 'first(.[] | select(.focused)) | .logical_size.width')"
+case "$WIDTH" in
+  '' | *[!0-9]*)
+    notify-send -u critical "Reserve space" "Couldn't find the focused screen's width."
+    exit 1
+    ;;
+esac
+
+PIXELS=$((WIDTH * PERCENT / 100))
+umbriel config set "$KEY" "$PIXELS"
+notify-send "Reserve space" "Reserved ${PERCENT}% (${PIXELS} px) on the right."
