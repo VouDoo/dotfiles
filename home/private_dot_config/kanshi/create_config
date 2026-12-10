@@ -1,4 +1,6 @@
 # Display profiles, one per monitor setup (list outputs with: umbriel outputs)
+# Settings that depend on which monitors are connected together (positions, enabling or disabling screens).
+# Per-monitor settings (mode, scale, VRR, HDR) go in ~/.config/umbriel/local.toml, don't set the same thing in both.
 # https://man.archlinux.org/man/kanshi.5
 
 # Example: computer screen alone, and only the external monitor when one is plugged in
