@@ -65,10 +65,10 @@ if [ ! -e /etc/systemd/system/display-manager.service ]; then
 fi
 
 # Desktop Environment
-# Umbriel is a tiling compositor (it pulls in its own XDG portal for screensharing, and Xwayland for X11 apps).
+# Umbriel is a tiling compositor (it pulls in Xwayland for X11 apps).
 add_packages umbriel
-# XDG portals handle file dialogues and the other desktop integrations.
-add_packages xdg-desktop-portal xdg-desktop-portal-gtk
+# XDG portals handle screensharing (umbriel), file dialogues (gtk) and the other desktop integrations.
+add_packages xdg-desktop-portal xdg-desktop-portal-umbriel xdg-desktop-portal-gtk
 # kanshi switches display profiles when monitors are plugged or unplugged.
 add_packages kanshi
 # xdg-utils provides xdg-open, which opens files with the default apps (set in ~/.config/mimeapps.list).
