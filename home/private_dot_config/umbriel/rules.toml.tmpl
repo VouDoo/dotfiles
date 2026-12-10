@@ -19,6 +19,12 @@ match.app_id = "^dev.noctalia.UmbrielSharePicker$"
 default_floating = true
 default_floating_size_px = { width = 800, height = 600 }
 
+# Float the global shortcuts approval dialog
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
 # Float Picture-in-Picture windows in the bottom right corner
 [[window_rule]]
 match.title = "^(Picture-in-Picture|Picture in picture)$"
