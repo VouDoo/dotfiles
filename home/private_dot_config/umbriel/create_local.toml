@@ -4,3 +4,8 @@
 # Per-monitor settings (mode, scale, VRR, HDR) go in [output."<config name>"] tables (names from: umbriel outputs).
 # Settings that depend on which monitors are connected together (positions, disabling a screen) go in ~/.config/kanshi/config.
 # Don't set the same thing in both.
+
+# Samsung Odyssey G5 34": variable refresh rate (FreeSync) in fullscreen games
+# https://docs.noctalia.dev/umbriel/display-features/
+[output."Samsung Electric Company LC34G55T HNTW506059"]
+vrr = "fullscreen"
