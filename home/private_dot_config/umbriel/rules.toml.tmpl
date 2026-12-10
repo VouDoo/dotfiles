@@ -70,9 +70,17 @@ default_maximize = {{ .browser.open_maximized }}
 match.app_id = "^com.mitchellh.ghostty$"
 blur = true
 
-# Hide KeePassXC from screen captures
+# KeePassXC scratchpad, launched through the keepass wrapper (syncs the database with rclone)
+# https://docs.noctalia.dev/umbriel/scratchpads/
+[[scratchpad]]
+name = "keepass"
+spawn_when_empty = "{{ .chezmoi.homeDir }}/.local/bin/keepass"
+hide_when_empty = true
+
+# Open KeePassXC in its scratchpad, hidden from screen captures
 [[window_rule]]
 match.app_id = "^org.keepassxc.KeePassXC$"
+default_scratchpad = "keepass"
 block_capture = true
 
 # Disable blur on Noctalia surfaces, skipping low-alpha pixels and including popups when enabled
