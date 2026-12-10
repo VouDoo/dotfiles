@@ -5,6 +5,10 @@
 # Settings that depend on which monitors are connected together (positions, disabling a screen) go in ~/.config/kanshi/config.
 # Don't set the same thing in both.
 
+# Example: scale a laptop screen (a built-in panel keeps its connector name, so it can be used directly)
+# [output.eDP-1]
+# scale = 1.5
+
 # Samsung Odyssey G5 34": variable refresh rate (FreeSync) in fullscreen games
 # https://docs.noctalia.dev/umbriel/display-features/
 [output."Samsung Electric Company LC34G55T HNTW506059"]
