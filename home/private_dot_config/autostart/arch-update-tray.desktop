@@ -1,0 +1,3 @@
+# Hides cachy-update's system autostart entry, Umbriel already starts the tray applet (see umbriel/config.toml.tmpl).
+[Desktop Entry]
+Hidden=true
