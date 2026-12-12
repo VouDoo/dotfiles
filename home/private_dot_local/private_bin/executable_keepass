@@ -20,18 +20,63 @@ REMOTE="keepass:KeePass"
 KDBX="my.kdbx"
 LOCAL="${HOME}/.keepass"
 LOCAL_PATH="${LOCAL}/${KDBX}"
+# Copy of the database as of the last sync, to tell which side changed since
+BASE_PATH="${LOCAL}/.${KDBX}.base"
 
 # Create local directory with strict permissions
 mkdir -p "${LOCAL}"
 chmod 700 "${LOCAL}"
 
-# Download from remote drive only if newer than local copy
-if rclone copy --update "${REMOTE}/${KDBX}" "${LOCAL}"; then
-  log "Sync complete from remote drive."
-else
-  log "Failed to sync from remote drive." "critical"
-  exit 1
-fi
+WORK="$(mktemp -d "${LOCAL}/.sync.XXXXXX")"
+trap 'rm -rf "${WORK}"' EXIT
+REMOTE_COPY="${WORK}/remote.kdbx"
+
+# Keep a copy of the given database next to the local one, to merge by hand in KeePassXC
+set_aside() {
+  local copy
+  copy="${LOCAL}/${KDBX%.kdbx}.conflict-$(date +%Y%m%d-%H%M%S).kdbx"
+  cp "$1" "${copy}" || return 1
+  log "Kept both versions of the database. Merge ${copy} in KeePassXC (Database > Merge from database), then delete it." "critical"
+}
+
+# Bring the local and remote databases in line, never dropping changes made on either side:
+# when both changed, one wins and the other is set aside as a conflict copy.
+# KeePassXC re-encrypts on every save, so identical bytes mean unchanged.
+# Every failure returns explicitly, as set -e is off inside 'sync_database || true'.
+# shortcut: another device uploading between the download and the upload below is overwritten, add a remote lock if that ever happens
+sync_database() {
+  rclone copyto "${REMOTE}/${KDBX}" "${REMOTE_COPY}" || {
+    log "Failed to download from remote drive." "critical"
+    return 1
+  }
+
+  if [ ! -f "${LOCAL_PATH}" ] || cmp -s "${LOCAL_PATH}" "${BASE_PATH}"; then
+    # Only the remote changed (or first run on this device)
+    cp "${REMOTE_COPY}" "${LOCAL_PATH}" || return 1
+  elif cmp -s "${LOCAL_PATH}" "${REMOTE_COPY}"; then
+    : # Already in sync
+  elif [ ! -f "${BASE_PATH}" ]; then
+    # No record of the last sync (first run of this version): the remote wins, as this copy may be stale
+    set_aside "${LOCAL_PATH}" || return 1
+    cp "${REMOTE_COPY}" "${LOCAL_PATH}" || return 1
+  else
+    # Local changed: it wins, the remote copy is set aside if it changed too
+    if ! cmp -s "${REMOTE_COPY}" "${BASE_PATH}"; then
+      set_aside "${REMOTE_COPY}" || return 1
+    fi
+    rclone copyto "${LOCAL_PATH}" "${REMOTE}/${KDBX}" || {
+      log "Failed to upload to remote drive." "critical"
+      return 1
+    }
+    log "Uploaded local changes to remote drive."
+  fi
+
+  # Only reached once both sides match
+  cp "${LOCAL_PATH}" "${BASE_PATH}"
+}
+
+# Open the local copy even when offline, the sync after closing catches up
+sync_database || true
 
 # Open KeePassXC
 if command -v keepassxc >/dev/null; then
@@ -41,10 +86,4 @@ else
   exit 1
 fi
 
-# Update file to remote drive
-if rclone copy --update "${LOCAL_PATH}" "${REMOTE}"; then
-  log "Updated KDBX uploaded to remote drive."
-else
-  log "Failed to upload updated KDBX to remote drive." "critical"
-  exit 1
-fi
+sync_database
