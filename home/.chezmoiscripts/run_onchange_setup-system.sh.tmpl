@@ -64,12 +64,6 @@ if [ ! -e /etc/systemd/system/display-manager.service ]; then
   add_packages ly
 fi
 
-# Wi-Fi
-# impala manages Wi-Fi through iwd, installed only when iwd is running.
-if systemctl is-active --quiet iwd.service; then
-  add_packages impala
-fi
-
 # Install everything at once (word splitting of $PACKAGES is intended)
 paru -S --needed --sudoloop $PACKAGES
 
