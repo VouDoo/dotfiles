@@ -6,7 +6,7 @@
 
 ###############################################################################
 # System packages, installed with paru by .chezmoiscripts/run_onchange_setup-system.sh.tmpl.
-# NOTE: Packages that depend on the machine (update notifier, display manager, Wi-Fi TUI, Steam) are chosen in that script.
+# NOTE: Packages that depend on the machine (update notifier, display manager, Wi-Fi TUI) are chosen in that script.
 ###############################################################################
 
 [packages.system]
@@ -135,6 +135,12 @@ podman = [
   # podman-compose runs Compose files (also used by 'podman compose').
   # lazydocker manages containers in a TUI (pointed at Podman by the lazypodman wrapper).
   "podman", "podman-compose", "lazydocker",
+]
+
+steam = [
+  # Needs the multilib repository enabled in /etc/pacman.conf.
+  # NOTE: paru asks for a Vulkan driver, pick your GPU's (e.g. vulkan-radeon and lib32-vulkan-radeon for AMD).
+  "steam",
 ]
 
 ###############################################################################
