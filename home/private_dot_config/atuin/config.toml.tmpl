@@ -42,10 +42,6 @@ filters = ["workspace", "global", "directory", "session", "host"]
 [threads]
 capture = true
 
-[threads.resume]
-claude = "claude --resume {id}"
-pi = "pi --session {id}"
-
 {{ end -}}
 [ui]
 columns = ["exit", "duration", { type = "directory", width = 25 }, "command"]
