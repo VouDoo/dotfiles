@@ -1,0 +1,20 @@
+{{- /* vim: set ft=sh: */ -}}
+#!/usr/bin/env sh
+
+# Enables the systemd user units listed in .chezmoidata/services.toml.
+
+set -e
+
+enable_user_unit() {
+  systemctl --user is-enabled --quiet "$1" && return
+  echo "Enabling $1..."
+  systemctl --user enable --now "$1" || echo "Could not enable $1, run 'systemctl --user enable --now $1' later."
+}
+
+{{ range $group, $units := .services.user -}}
+{{ if or (eq $group "base") (index $.features $group) -}}
+{{ range $units -}}
+enable_user_unit {{ . }}
+{{ end -}}
+{{ end -}}
+{{ end -}}

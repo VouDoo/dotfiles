@@ -5,7 +5,7 @@
 # NOTE: Removing one does not uninstall it.
 
 ###############################################################################
-# System packages, installed with paru by .chezmoiscripts/run_onchange_setup-system.sh.tmpl.
+# System packages, installed with paru by .chezmoiscripts/run_onchange_before_install-packages.sh.tmpl.
 # NOTE: Packages that depend on the machine (update notifier, display manager) are chosen in that script.
 ###############################################################################
 

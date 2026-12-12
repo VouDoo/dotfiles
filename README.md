@@ -23,7 +23,7 @@ My personal [dotfiles](https://en.wikipedia.org/wiki/Hidden_file_and_hidden_dire
 
 - **Themed end to end**: one color scheme across the desktop, terminal and TUIs.
 - **Asks, doesn't assume**: a few questions at install time, and optional features (Podman, Kubernetes, Steam) are opt-in.
-- **Safe to re-run**: every setup step checks before acting, and `chezmoi apply` only re-runs the setup script when it changes.
+- **Safe to re-run**: every setup step checks before acting, and `chezmoi apply` only re-runs a setup step when it changes.
 - **Plays nice with your system**: network, audio and Bluetooth stay as your installer set them up.
 
 ## ✨ Quick start

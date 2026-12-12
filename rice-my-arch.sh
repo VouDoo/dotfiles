@@ -6,7 +6,7 @@
 # Description:
 #   Bootstraps a fresh Arch Linux (or Arch-based) installation: installs
 #   chezmoi and deploys the dotfiles. chezmoi then takes care of the rest, see
-#   the setup script in home/.chezmoiscripts/.
+#   the scripts in home/.chezmoiscripts/.
 #
 # Prerequisites:
 #   - A fresh installation with an active internet connection.

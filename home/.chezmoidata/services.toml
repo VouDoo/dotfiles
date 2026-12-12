@@ -1,4 +1,4 @@
-# systemd user units, enabled by .chezmoiscripts/run_onchange_setup-system.sh.tmpl.
+# systemd user units, enabled by .chezmoiscripts/run_onchange_after_enable-services.sh.tmpl.
 # 'base' is always enabled, other groups only with the feature of the same name.
 # NOTE: Removing a unit does not disable it.
 
