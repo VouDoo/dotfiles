@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+# Checks this machine against the dotfiles: missing, leftover and drifted things are problems (exit 1),
+# packages installed by hand are only listed.
+
+set -euo pipefail
+
+problems=0
+data="$(chezmoi data --format json)"
+
+# Prints a check and its items, 'i' marks an information instead of a problem
+report() {
+  if [[ -z $3 ]]; then
+    echo "✓ $2: none"
+    return
+  fi
+  echo "$1 $2: $(wc -l <<< "$3")"
+  sed 's/^/    /' <<< "$3"
+  [[ $1 == i ]] || problems=$((problems + 1))
+}
+
+# Lists the 'base' group and the enabled features' groups of a data section
+groups() {
+  jq -r ".features as \$f | ($1 // {}) | to_entries[] | select(.key == \"base\" or \$f[.key]) | .value[]" <<< "$data" | sort -u
+}
+
+# Packages chosen by the machine in .chezmoiscripts/run_onchange_before_install-packages.sh.tmpl
+machine() { printf '%s\n' arch-update cachy-update ly paru; }
+
+# The OS installer's packages: the ones first installed on the day of the first pacman.log entry
+# shortcut: a package installed by hand that same day counts as the installer's, fine for a personal machine
+installer() {
+  awk 'NR == 1 { day = substr($1, 2, 10) }
+    /\[ALPM\] installed / && !($4 in first) { first[$4] = substr($1, 2, 10) }
+    END { for (p in first) if (first[p] == day) print p }' /var/log/pacman.log | sort
+}
+
+report '!' "Missing packages" "$(groups .packages.system | xargs pacman -T || true)"
+report 'i' "Packages installed by hand" "$(pacman -Qqe | sort | comm -23 - <({ groups .packages.system; machine; } | sort) | comm -23 - <(installer))"
+report '!' "Orphan packages" "$(pacman -Qdtq || true)"
+report '!' ".pacnew and .pacsave files" "$(find /etc -name '*.pacnew' -o -name '*.pacsave' 2>/dev/null || true)"
+report '!' "Services not enabled" "$(groups .services.user | while read -r unit; do
+  systemctl --user is-enabled --quiet "$unit" || echo "$unit"
+done)"
+report '!' "Failed services" "$(systemctl --failed --plain --no-legend; systemctl --user --failed --plain --no-legend)"
+report '!' "Files differing from the dotfiles" "$(chezmoi status)"
+report '!' "Uncommitted changes" "$(chezmoi git -- status --porcelain)"
+report '!' "Unpushed commits" "$(chezmoi git -- log --oneline '@{upstream}..' 2>/dev/null || true)"
+
+((problems == 0))
