@@ -1,3 +1,4 @@
+{{- /* vim: set ft=toml: */ -}}
 # https://docs.atuin.sh/latest/configuration/config/
 
 dialect = "uk"
@@ -37,6 +38,7 @@ autostart = true
 [search]
 filters = ["workspace", "global", "directory", "session", "host"]
 
+{{ if index .features "agents" -}}
 [threads]
 capture = true
 
@@ -44,6 +46,7 @@ capture = true
 claude = "claude --resume {id}"
 pi = "pi --session {id}"
 
+{{ end -}}
 [ui]
 columns = ["exit", "duration", { type = "directory", width = 25 }, "command"]
 syntax_highlight = true

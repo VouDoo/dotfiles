@@ -59,10 +59,10 @@ if status is-interactive
     if type -q chezmoi
         abbr -a cm chezmoi
     end
+{{- if index .features "agents" }}
     if type -q atuin
         abbr -a threads atuin threads resume
     end
-{{- if index .features "agents" }}
     if type -q {{ .agents.main }}
         abbr -a ai {{ .agents.main }}
     end
