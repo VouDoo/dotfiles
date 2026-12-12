@@ -59,6 +59,9 @@ if status is-interactive
     if type -q chezmoi
         abbr -a cm chezmoi
     end
+    if type -q atuin
+        abbr -a threads atuin threads resume
+    end
 {{- if .features.kubernetes }}
     if type -q kubectl
         abbr -a k kubectl
