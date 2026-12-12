@@ -60,3 +60,5 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/VouDoo/dotfiles/main/rice-
 ```
 
 Once it's done, reboot. At the login screen, choose the Umbriel session and log in to your new desktop.
+
+If you enabled the agents feature, run `atuin setup` once so Atuin records the commands Claude Code and Pi run and they can search your history.
