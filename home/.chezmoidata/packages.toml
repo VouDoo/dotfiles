@@ -1,0 +1,157 @@
+# Packages and tools installed on this machine, one section per package manager.
+# The 'base' group is always installed, any other group only when the feature of
+# the same name is enabled (see .chezmoi.toml.tmpl).
+# Adding one here and running 'chezmoi apply' installs it.
+# NOTE: Removing one does not uninstall it.
+
+###############################################################################
+# System packages, installed with paru by .chezmoiscripts/run_onchange_setup-system.sh.tmpl.
+# NOTE: Packages that depend on the machine (update notifier, display manager, Wi-Fi TUI, Steam) are chosen in that script.
+###############################################################################
+
+[packages.system]
+base = [
+  # Development tools
+  # mise manages per-project tool versions.
+  "mise",
+  # GitHub CLI.
+  "github-cli",
+
+  # Desktop environment
+  # Umbriel is a tiling compositor (it pulls in Xwayland for X11 apps).
+  "umbriel",
+  # XDG portals handle screensharing (umbriel), file dialogues (gtk) and the other desktop integrations.
+  "xdg-desktop-portal", "xdg-desktop-portal-umbriel", "xdg-desktop-portal-gtk",
+  # kanshi switches display profiles when monitors are plugged or unplugged.
+  "kanshi",
+  # xdg-utils provides xdg-open, which opens files with the default apps (set in ~/.config/mimeapps.list).
+  # xdg-terminal-exec opens terminal apps (Neovim, Yazi) from xdg-open and file dialogues, in the terminal set in ~/.config/xdg-terminals.list.
+  "xdg-utils", "xdg-terminal-exec",
+
+  # Desktop shell and theming
+  # Noctalia is the desktop shell.
+  "noctalia",
+  # Nerd Font for UI iconography.
+  "ttf-0xproto-nerd",
+  # Fallback fonts for emoji and Chinese, Japanese and Korean characters.
+  "noto-fonts-emoji", "noto-fonts-cjk",
+  # Icon theme.
+  "papirus-icon-theme",
+  # GTK theme.
+  # NOTE: Noctalia manages the global theme and can dynamically apply its colors to GTK apps with adw-gtk3.
+  "adw-gtk-theme",
+  # Qt theme.
+  # NOTE: Noctalia manages the global theme and can dynamically apply its colors to Qt apps with qt6ct.
+  # qt6ct provides a GUI to configure Qt 6 themes and icons.
+  "qt6ct",
+
+  # Clipboard
+  # wl-clipboard provides wl-copy and wl-paste (used by Neovim and other CLI tools).
+  "wl-clipboard",
+
+  # Notifications
+  # libnotify provides notify-send to send notifications from scripts (displayed by Noctalia).
+  "libnotify",
+
+  # Interactive shell
+  "fish",
+  # Starship is a cross-shell prompt.
+  "starship",
+
+  # CLI tools
+  # less is a pager (used by man, git, and the cheat fish function).
+  # man-db provides the man command.
+  "less", "man-db",
+  # Replacements for standard tools (ls -> eza, cat -> bat, cd -> zoxide, find -> fd, grep -> ripgrep, du -> dust, df -> duf).
+  "eza", "bat", "zoxide", "fd", "ripgrep", "dust", "duf",
+  # Fuzzy finders.
+  # television provides channels and the Ctrl-T shell binding (Ctrl-R is atuin's).
+  # fzf is still used by the cheat fish function, yazi, and zoxide (zi).
+  "television", "fzf",
+  # tealdeer provides tldr pages (used by the cheat fish function).
+  "tealdeer",
+  # System info and monitoring.
+  "fastfetch", "btop",
+  # rsync copies and syncs files locally or over SSH.
+  "rsync",
+  # rclone syncs files with cloud storage.
+  "rclone",
+  # Taskwarrior manages to-do lists.
+  "task",
+
+  # Version control
+  # git-delta is a diff pager (used by git, lazygit, and jj).
+  # git-lfs handles large files in git repositories.
+  # Jujutsu (jj) is a Git-compatible VCS without a staging area, with easy history rewriting and undo.
+  "git-delta", "git-lfs", "jujutsu",
+
+  # Encryption
+  # age encrypts files with small explicit keys, passphrases, or SSH keys.
+  "age",
+
+  # Compression and archives
+  # NOTE: tar, gzip, xz and bzip2 come with base.
+  "zip", "unzip",
+  # ouch compresses/decompresses any format with a single command (ouch c, ouch d, ouch l).
+  "ouch",
+
+  # Text editor
+  "neovim",
+  # tree-sitter-cli builds language parsers for nvim-treesitter.
+  "tree-sitter-cli",
+
+  # Terminal user interfaces
+  # Console dashboards for managing bluetooth, files, and git.
+  "bluetui", "yazi", "lazygit",
+  # Yazi preview dependencies (PDF, archives, JSON, extra image formats, SVG).
+  "poppler", "7zip", "jq", "imagemagick", "resvg",
+
+  # Desktop apps
+  # Ghostty is a terminal emulator.
+  "ghostty",
+  # Brave Origin is a web browser.
+  "brave-origin-bin",
+  # KeePassXC is a password manager.
+  "keepassxc",
+  # LocalSend shares files with nearby devices.
+  # NOTE: It needs libayatana-indicator at runtime but doesn't declare it as a dependency.
+  "localsend-bin", "libayatana-indicator",
+  # MarkText is a Markdown editor.
+  "marktext-bin",
+
+  # Multimedia apps
+  # FFmpeg provides multimedia libraries and tools.
+  "ffmpeg",
+  # imv is an image viewer.
+  "imv",
+  # mpv is a media player.
+  "mpv",
+  # pavucontrol is an audio mixer.
+  "pavucontrol",
+]
+
+podman = [
+  # Podman is a daemonless Docker alternative.
+  # podman-compose runs Compose files (also used by 'podman compose').
+  # lazydocker manages containers in a TUI (pointed at Podman by the lazypodman wrapper).
+  "podman", "podman-compose", "lazydocker",
+]
+
+###############################################################################
+# Global mise tools (tool = version), written to ~/.config/mise/config.toml
+# and installed by .chezmoiscripts/run_onchange_after_install-mise-tools.sh.tmpl.
+###############################################################################
+
+[packages.mise.base]
+atuin = "latest"
+herdr = "latest"
+node = "lts"
+pipx = "latest"
+
+[packages.mise.kubernetes]
+kubectl = "latest"
+helm = "latest"
+k9s = "latest"
+kubie = "latest"
+stern = "latest"
+krew = "latest"

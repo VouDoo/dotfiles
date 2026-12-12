@@ -10,7 +10,7 @@
 #   so adding a package below and running 'chezmoi apply' installs it.
 #   Every step is safe to run again.
 #
-# NOTE: Removing a package from this list does not uninstall it.
+# NOTE: Packages are listed in .chezmoidata/packages.toml, removing one does not uninstall it.
 #
 ###############################################################################
 
@@ -37,12 +37,18 @@ if ! command -v paru >/dev/null 2>&1; then
   fi
 fi
 
-# Packages are collected per section, then installed with a single paru call.
+# Packages are listed in .chezmoidata/packages.toml (packages.system) and collected here, then installed with a single paru call.
+# The packages that depend on the machine are chosen below.
 PACKAGES=""
 add_packages() {
   PACKAGES="$PACKAGES $*"
 }
 
+{{ range $group, $list := .packages.system -}}
+{{ if or (eq $group "base") (index $.features $group) -}}
+add_packages {{ join " " $list }}
+{{ end -}}
+{{ end }}
 # System Updates
 # Update notifier and helper (arch-update command).
 # Installs the cachy-update build when the repos provide it (e.g. CachyOS), otherwise arch-update from the AUR.
@@ -52,142 +58,19 @@ else
   add_packages arch-update
 fi
 
-# Development Tools
-# mise manages per-project tool versions.
-add_packages mise
-# GitHub CLI.
-add_packages github-cli
-
 # Display Manager
 # Ly manages user logins, skipped when another display manager was chosen at installation time.
 if [ ! -e /etc/systemd/system/display-manager.service ]; then
   add_packages ly
 fi
 
-# Desktop Environment
-# Umbriel is a tiling compositor (it pulls in Xwayland for X11 apps).
-add_packages umbriel
-# XDG portals handle screensharing (umbriel), file dialogues (gtk) and the other desktop integrations.
-add_packages xdg-desktop-portal xdg-desktop-portal-umbriel xdg-desktop-portal-gtk
-# kanshi switches display profiles when monitors are plugged or unplugged.
-add_packages kanshi
-# xdg-utils provides xdg-open, which opens files with the default apps (set in ~/.config/mimeapps.list).
-# xdg-terminal-exec opens terminal apps (Neovim, Yazi) from xdg-open and file dialogues, in the terminal set in ~/.config/xdg-terminals.list.
-add_packages xdg-utils xdg-terminal-exec
-
-# Desktop Shell and Theming
-# Noctalia is the desktop shell.
-add_packages noctalia
-# Nerd Font for UI iconography.
-add_packages ttf-0xproto-nerd
-# Fallback fonts for emoji and Chinese, Japanese and Korean characters.
-add_packages noto-fonts-emoji noto-fonts-cjk
-# Icon theme.
-add_packages papirus-icon-theme
-# GTK theme.
-# NOTE: Noctalia manages the global theme and can dynamically apply its colors to GTK apps with adw-gtk3.
-add_packages adw-gtk-theme
-# Qt theme.
-# NOTE: Noctalia manages the global theme and can dynamically apply its colors to Qt apps with qt6ct.
-# qt6ct provides a GUI to configure Qt 6 themes and icons.
-add_packages qt6ct
-
-# Clipboard
-# wl-clipboard provides wl-copy and wl-paste (used by Neovim and other CLI tools).
-add_packages wl-clipboard
-
-# Notifications
-# libnotify provides notify-send to send notifications from scripts (displayed by Noctalia).
-add_packages libnotify
-
-# Interactive Shell
-add_packages fish
-# Starship is a cross-shell prompt.
-add_packages starship
-
-# CLI Tools
-# less is a pager (used by man, git, and the cheat fish function).
-# man-db provides the man command.
-add_packages less man-db
-# Replacements for standard tools (ls -> eza, cat -> bat, cd -> zoxide, find -> fd, grep -> ripgrep, du -> dust, df -> duf).
-add_packages eza bat zoxide fd ripgrep dust duf
-# Fuzzy finders.
-# television provides channels and the Ctrl-T shell binding (Ctrl-R is atuin's).
-# fzf is still used by the cheat fish function, yazi, and zoxide (zi).
-add_packages television fzf
-# tealdeer provides tldr pages (used by the cheat fish function).
-add_packages tealdeer
-# System info and monitoring.
-add_packages fastfetch btop
-# rsync copies and syncs files locally or over SSH.
-add_packages rsync
-# rclone syncs files with cloud storage.
-add_packages rclone
-# Taskwarrior manages to-do lists.
-add_packages task
-
-# Version Control
-# git-delta is a diff pager (used by git, lazygit, and jj).
-# git-lfs handles large files in git repositories.
-# Jujutsu (jj) is a Git-compatible VCS without a staging area, with easy history rewriting and undo.
-add_packages git-delta git-lfs jujutsu
-
-# Encryption
-# age encrypts files with small explicit keys, passphrases, or SSH keys.
-add_packages age
-
-# Compression and Archives
-# NOTE: tar, gzip, xz and bzip2 come with base.
-add_packages zip unzip
-# ouch compresses/decompresses any format with a single command (ouch c, ouch d, ouch l).
-add_packages ouch
-
-# Text Editor
-add_packages neovim
-# tree-sitter-cli builds language parsers for nvim-treesitter.
-add_packages tree-sitter-cli
-
-# Terminal User Interfaces
-# Console dashboards for managing bluetooth, files, and git.
-add_packages bluetui yazi lazygit
+# Wi-Fi
 # impala manages Wi-Fi through iwd, installed only when iwd is running.
 if systemctl is-active --quiet iwd.service; then
   add_packages impala
 fi
-# Yazi preview dependencies (PDF, archives, JSON, extra image formats, SVG).
-add_packages poppler 7zip jq imagemagick resvg
-
-# Desktop Apps
-# Ghostty is a terminal emulator.
-add_packages ghostty
-# Brave Origin is a web browser.
-add_packages brave-origin-bin
-# KeePassXC is a password manager.
-add_packages keepassxc
-# LocalSend shares files with nearby devices.
-# NOTE: It needs libayatana-indicator at runtime but doesn't declare it as a dependency.
-add_packages localsend-bin libayatana-indicator
-# MarkText is a Markdown editor.
-add_packages marktext-bin
-
-# Multimedia Apps
-# FFmpeg provides multimedia libraries and tools.
-add_packages ffmpeg
-# imv is an image viewer.
-add_packages imv
-# mpv is a media player.
-add_packages mpv
-# pavucontrol is an audio mixer.
-add_packages pavucontrol
-
-# Optional Features (see .chezmoi.toml.tmpl)
-{{- if .features.podman }}
-# Podman is a daemonless Docker alternative.
-# podman-compose runs Compose files (also used by 'podman compose').
-# lazydocker manages containers in a TUI (pointed at Podman by the lazypodman wrapper).
-add_packages podman podman-compose lazydocker
-{{- end }}
 {{- if .features.steam }}
+
 # Steam is in the multilib repository, skipped when it isn't enabled in /etc/pacman.conf.
 # NOTE: paru asks which Vulkan driver to install, pick the one for your GPU (e.g. vulkan-radeon and lib32-vulkan-radeon for AMD).
 if pacman -Si steam >/dev/null 2>&1; then

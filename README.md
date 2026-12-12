@@ -17,7 +17,7 @@ My personal [dotfiles](https://en.wikipedia.org/wiki/Hidden_file_and_hidden_dire
 - 🐚 **Shell**: [fish](https://fishshell.com/) with [Starship](https://starship.rs/) prompt
 - 🖥️ **Terminal**: [Ghostty](https://ghostty.org/)
 - 📝 **Editor**: [Neovim](https://neovim.io/)
-- ⚙️ **Tools**: modern replacements for everyday commands, plus a few TUIs ([full list](./home/.chezmoiscripts/run_onchange_setup-system.sh.tmpl))
+- ⚙️ **Tools**: modern replacements for everyday commands, plus a few TUIs ([full list](./home/.chezmoidata/packages.toml))
 
 ## 🚀 Highlights
 

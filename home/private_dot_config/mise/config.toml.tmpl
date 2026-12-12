@@ -1,14 +1,10 @@
 {{- /* vim: set ft=toml: */ -}}
+{{- /* Tools are listed in .chezmoidata/packages.toml (packages.mise) */ -}}
 [tools]
-atuin = "latest"
-herdr = "latest"
-node = "lts"
-pipx = "latest"
-{{- if .features.kubernetes }}
-kubectl = "latest"
-helm = "latest"
-k9s = "latest"
-kubie = "latest"
-stern = "latest"
-krew = "latest"
+{{- range $group, $tools := .packages.mise }}
+{{- if or (eq $group "base") (index $.features $group) }}
+{{- range $tool, $version := $tools }}
+{{ $tool }} = {{ $version | quote }}
+{{- end }}
+{{- end }}
 {{- end }}
