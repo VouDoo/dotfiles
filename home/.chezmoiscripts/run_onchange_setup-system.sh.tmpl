@@ -78,19 +78,20 @@ if [ ! -e /etc/systemd/system/display-manager.service ] && ! systemctl is-enable
   sudo systemctl enable ly@tty2.service
 fi
 
-# Update Checks
-# The timer checks for updates periodically and sends a notification (same unit for cachy-update and arch-update).
-if ! systemctl --user is-enabled --quiet arch-update.timer; then
-  echo "Enabling update checks..."
-  systemctl --user enable --now arch-update.timer || echo "Could not enable update checks, run 'systemctl --user enable --now arch-update.timer' later."
-fi
+# User Services (listed in .chezmoidata/services.toml)
+enable_user_unit() {
+  systemctl --user is-enabled --quiet "$1" && return
+  echo "Enabling $1..."
+  systemctl --user enable --now "$1" || echo "Could not enable $1, run 'systemctl --user enable --now $1' later."
+}
 
-# SSH Agent
-if ! systemctl --user is-enabled --quiet ssh-agent.socket; then
-  echo "Enabling SSH agent..."
-  systemctl --user enable --now ssh-agent.socket || echo "Could not enable SSH agent, run 'systemctl --user enable --now ssh-agent.socket' later."
-fi
-
+{{ range $group, $units := .services.user -}}
+{{ if or (eq $group "base") (index $.features $group) -}}
+{{ range $units -}}
+enable_user_unit {{ . }}
+{{ end -}}
+{{ end -}}
+{{ end }}
 # Default Shell
 # NOTE: /usr/bin/fish is the path listed in /etc/shells ('command -v' may return /usr/sbin/fish).
 if [ "$(basename "$(getent passwd "$USER" | cut -d: -f7)")" != "fish" ]; then
@@ -119,12 +120,3 @@ if [ ! -f "$HOME/.config/television/cable/fish-history.toml" ]; then
   tv update-channels || echo "Could not download television channels, run 'tv update-channels' later."
 fi
 
-# Optional Features (see .chezmoi.toml.tmpl)
-{{- if .features.podman }}
-# Podman API socket, used by lazydocker (via the lazypodman wrapper) and Docker-compatible tools.
-# NOTE: The API service only starts on connection and exits once idle.
-if ! systemctl --user is-enabled --quiet podman.socket; then
-  echo "Enabling Podman socket..."
-  systemctl --user enable --now podman.socket || echo "Could not enable Podman socket, run 'systemctl --user enable --now podman.socket' later."
-fi
-{{- end }}
