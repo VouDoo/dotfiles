@@ -1,0 +1,13 @@
+{{- /* vim: set ft=sh: */ -}}
+{{ if index .features "agents" -}}
+#!/usr/bin/env sh
+
+# Installs Claude Code with its official installer, which also keeps it updated.
+
+set -e
+
+if [ ! -x "$HOME/.local/bin/claude" ]; then
+  echo "Installing Claude Code..."
+  curl -fsSL https://claude.ai/install.sh | bash
+fi
+{{ end -}}

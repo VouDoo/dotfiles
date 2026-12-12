@@ -161,3 +161,7 @@ k9s = "latest"
 kubie = "latest"
 stern = "latest"
 krew = "latest"
+
+# Claude Code uses its own installer and updater (.chezmoiscripts/run_onchange_after_install-claude-code.sh.tmpl).
+[packages.mise.agents]
+pi = "latest"
