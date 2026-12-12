@@ -47,5 +47,11 @@ sourceDir = "~/.dotfiles"
     podman = {{ promptBoolOnce . "features.podman" "Enable Podman (containers) config" false }}
     # Kubernetes: kubectl, k9s, helm, kubie, stern, krew
     kubernetes = {{ promptBoolOnce . "features.kubernetes" "Enable Kubernetes config" false }}
-    # Agents: Claude Code and Pi coding agents
-    agents = {{ promptBoolOnce . "features.agents" "Enable AI coding agents (Claude Code, Pi)" false }}
+    # Agents: Claude Code and Pi coding agents, 'ai' abbreviation for the main one
+    {{- $agents := promptBoolOnce . "features.agents" "Enable AI coding agents (Claude Code, Pi)" false }}
+    agents = {{ $agents }}
+{{- if $agents }}
+
+[data.agents]
+    main = {{ promptChoiceOnce . "agents.main" "Main AI coding agent" (list "claude" "pi") "claude" | quote }}
+{{- end }}
