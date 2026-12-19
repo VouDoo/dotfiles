@@ -8,3 +8,7 @@
 {{- if not .features.kubernetes }}
 .config/k9s
 {{- end }}
+{{- if not (index .features "windows") }}
+.local/bin/win
+.local/share/applications/win.desktop
+{{- end }}

@@ -137,6 +137,11 @@ podman = [
   "podman", "podman-compose", "lazydocker",
 ]
 
+windows = [
+  # Podman runs the VM, FreeRDP opens its desktop (see ~/.local/bin/win).
+  "podman", "freerdp",
+]
+
 steam = [
   # Needs the multilib repository enabled in /etc/pacman.conf.
   # NOTE: paru asks for a Vulkan driver, pick your GPU's (e.g. vulkan-radeon and lib32-vulkan-radeon for AMD).
