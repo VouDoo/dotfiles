@@ -138,7 +138,7 @@ podman = [
 ]
 
 windows = [
-  # Podman runs the VM, FreeRDP opens its desktop (see ~/.local/bin/win).
+  # Podman runs the VM, FreeRDP opens its desktop (see ~/.local/bin/win11-vm).
   "podman", "freerdp",
 ]
 

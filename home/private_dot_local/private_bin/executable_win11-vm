@@ -5,13 +5,13 @@
 
 set -euo pipefail
 
-DATA="${HOME}/.local/share/win-vm"
+DATA="${HOME}/.local/share/win-vm/11"
 # Default account of the image, so the ports below only listen on localhost
 RDP=(/v:127.0.0.1 /u:Docker /p:admin /cert:ignore /auth-pkg-list:ntlm)
 
 log() {
   echo "$1"
-  notify-send "Windows" "$1" || true
+  notify-send "Win11 VM" "$1" || true
 }
 
 if podman container exists windows; then

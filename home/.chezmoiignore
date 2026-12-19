@@ -9,6 +9,6 @@
 .config/k9s
 {{- end }}
 {{- if not (index .features "windows") }}
-.local/bin/win
-.local/share/applications/win.desktop
+.local/bin/win11-vm
+.local/share/applications/win11-vm.desktop
 {{- end }}
