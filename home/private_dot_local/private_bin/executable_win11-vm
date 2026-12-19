@@ -20,6 +20,14 @@ if podman container exists windows; then
   fail "Already running, or still shutting down."
 fi
 
+# Started by mistake, it would download and install everything
+if [[ ! -e "${DATA}/data.img" ]]; then
+  echo "Windows 11 is not installed."
+  echo "It downloads about 8 GB, then takes about 11 GB of disk, growing up to 64 GB as you fill it."
+  read -rp "Install it? [y/N] " answer || true
+  [[ "${answer}" == [yY]* ]] || exit 0
+fi
+
 echo "Starting..."
 mkdir -p "${DATA}"
 # The stop timeout leaves Windows the time to shut down
