@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Runs a Windows 11 VM like an app: boots it, opens it in a window, shuts it down when the window closes.
-# The first run downloads and installs Windows, follow it on http://127.0.0.1:8006.
+# The first run downloads and installs Windows, the terminal shows the progress.
 
 set -euo pipefail
 
@@ -9,17 +9,18 @@ DATA="${HOME}/.local/share/win-vm/11"
 # Default account of the image, so the ports below only listen on localhost
 RDP=(/v:127.0.0.1 /u:Docker /p:admin /cert:ignore /auth-pkg-list:ntlm)
 
-log() {
+# The terminal closes with the script, so leave time to read the error
+fail() {
   echo "$1"
-  notify-send "Win11 VM" "$1" || true
+  read -rp "Press Enter to close." || true
+  exit 1
 }
 
 if podman container exists windows; then
-  log "Already running, or still shutting down."
-  exit 1
+  fail "Already running, or still shutting down."
 fi
 
-log "Starting..."
+echo "Starting..."
 mkdir -p "${DATA}"
 # The stop timeout leaves Windows the time to shut down
 podman run --detach --rm --name windows --stop-timeout 120 \
@@ -28,17 +29,20 @@ podman run --detach --rm --name windows --stop-timeout 120 \
   --publish 127.0.0.1:8006:8006 --publish 127.0.0.1:3389:3389 --publish 127.0.0.1:3389:3389/udp \
   --volume "${DATA}:/storage" \
   docker.io/dockurr/windows >/dev/null || {
-  log "Failed to start."
-  exit 1
+  fail "Failed to start."
 }
-trap 'echo "Shutting down..."; podman stop --ignore windows >/dev/null' EXIT
+# Closing the terminal hangs up, maybe several times: ignore it once the shutdown started
+trap 'trap "" HUP; echo "Shutting down..." || true; setsid podman stop --ignore windows >/dev/null' EXIT
+trap 'trap "" HUP; exit 1' HUP
+
+echo "See the screen of the VM on http://127.0.0.1:8006"
+podman logs --follow windows &
 
 # The port opens before Windows is up, so wait for a login to succeed
 # (with xfreerdp3, as sdl-freerdp3 exits 1 even when it succeeds)
 until xfreerdp3 "${RDP[@]}" +auth-only &>/dev/null; do
   podman container exists windows || {
-    log "Stopped before it was ready."
-    exit 1
+    fail "Stopped before it was ready."
   }
   sleep 2
 done
